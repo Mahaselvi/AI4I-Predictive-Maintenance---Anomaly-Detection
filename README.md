@@ -35,7 +35,7 @@ All features were standardised first. Each method gives every run an **anomaly s
  
 **Choosing k for K-means.**
  
-![Elbow and silhouette plots](kmeans_elbow_silhouette.png)
+![Elbow and silhouette plots](wcss_sinhouette.png)
  
 The WCSS curve falls smoothly with no sharp elbow. The silhouette score is highest at k=2 (about 0.215) and almost as high at k=3 (about 0.214), then drops to about 0.183 by k=6. All silhouette values are low (under 0.22), which means the data forms one continuous cloud and not well-separated groups. k=3 was chosen as the largest k that keeps the silhouette near its maximum.
  
@@ -53,7 +53,7 @@ Detection quality, measured against `Machine failure`. For the ranking metrics (
  
 A random detector would score an average precision of 0.034 (the failure rate). Precision, recall and F1 are identical for four methods because each flags exactly 339 rows, the same as the number of real failures.
  
-![ROC and precision-recall curves](roc_pr_curves.png)
+![ROC and precision-recall curves](Roc_auc.png)
  
 Cost of each detector (measured on a laptop, not on a device):
  
