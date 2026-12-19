@@ -35,7 +35,7 @@ All features were standardised first. Each method gives every run an **anomaly s
  
 **Choosing k for K-means.**
  
-![Elbow and silhouette plots](wcss_sinhouette.png)
+![Elbow and silhouette plots](wcss_silhouette.png)
  
 The WCSS curve falls smoothly with no sharp elbow. The silhouette score is highest at k=2 (about 0.215) and almost as high at k=3 (about 0.214), then drops to about 0.183 by k=6. All silhouette values are low (under 0.22), which means the data forms one continuous cloud and not well-separated groups. k=3 was chosen as the largest k that keeps the silhouette near its maximum.
  
@@ -59,10 +59,10 @@ Cost of each detector (measured on a laptop, not on a device):
  
 | Method | µs per row (batch) | µs per row (one at a time) | Size on disk (KB) |
 |---|---|---|---|
-| K-means distance | 0.6 | 1,036.7 | 39.9 |
-| One-Class SVM | 64.1 | 318.5 | 36.0 |
-| PCA reconstruction | 0.2 | 206.0 | 1.2 |
-| Isolation Forest | 33.9 | 28,530.0 | 2,743.0 |
+| K-means distance | 0.4 | 1,064.2 | 39.9 |
+| One-Class SVM | 66.4 | 328.2 | 36.0 |
+| PCA reconstruction | 0.4 | 229.1 | 1.2 |
+| Isolation Forest | 25.7 | 35,838.7 | 2,743.0 |
  
 DBSCAN is left out of this table because it cannot score a new point without being run again on the data.
  
@@ -70,7 +70,7 @@ DBSCAN is left out of this table because it cannot score a new point without bei
  
 - **All detectors beat random, but only moderately.** The best ones flag rows that are real failures about 21% to 27% of the time, roughly 6 to 8 times the 3.4% base rate, and they still miss about three quarters of the failures.
 - **One-Class SVM and K-means distance are the best at detecting.** Their ROC-AUC values (0.771 and 0.769) are almost the same, and the One-Class SVM is slightly ahead on average precision.
-- **K-means gives nearly the same detection at a fraction of the compute.** In batch it takes 0.6 µs per row against 64.1 µs for One-Class SVM, about 100 times less, and its model is tiny: only 3 centroids of 6 numbers each (18 values). The saved file is larger (39.9 KB) because of the scikit-learn wrapper around those numbers.
+- **K-means gives nearly the same detection at a fraction of the compute.** In batch it takes 0.4 µs per row against 66.4 µs for One-Class SVM, over 100 times less, and its model is tiny: only 3 centroids of 6 numbers each (18 values). The saved file is larger (39.9 KB) because of the scikit-learn wrapper around those numbers.
 - **Isolation Forest is the most expensive and not the most accurate.** It takes about 2.7 MB on disk, which is roughly 70 times the K-means file, and is the slowest to score. Its detection quality (ROC-AUC 0.763, average precision 0.121) is below both K-means and One-Class SVM here.
 - **PCA reconstruction is the smallest model (1.2 KB) but the weaker detector** (ROC-AUC 0.660).
 - **DBSCAN ranks worst but is the most precise on the points it flags.** Its 121 noise points are 35.5% real failures, but it finds only 12.7% of all failures, and it cannot score new readings.
@@ -94,23 +94,24 @@ DBSCAN is left out of this table because it cannot score a new point without bei
 - Port the K-means scoring step (3 centroids and a threshold) to a microcontroller.
  
 ## Project structure
- 
+
 ```
 anomaly-detection/
 ├── Anomaly_Detection.ipynb
 ├── Histplot.png
-├── kmeans_elbow_silhouette.png
-├── roc_pr_curves.png
+├── wcss_silhouette.png
+├── Roc_auc.png
+├── requirements.txt
 └── README.md
 ```
- 
+
 ## How to run
  
 ```bash
-pip install numpy pandas matplotlib scikit-learn joblib ucimlrepo jupyter
+pip install -r requirements.txt
 jupyter notebook Anomaly_Detection.ipynb
 ```
- 
+
 The dataset is downloaded automatically by `ucimlrepo` (internet access needed).
  
 ## What I learned
@@ -119,4 +120,3 @@ The dataset is downloaded automatically by `ucimlrepo` (internet access needed).
 - How five different ideas (distance, density, isolation, boundary and reconstruction) turn into anomaly scores.
 - Why the cheapest detector can be the better choice on a small device, and how to measure model size and speed.
 - To check carefully for label leakage and for silent bugs (a misspelled model name made one timing meaningless until I caught it).
- 
